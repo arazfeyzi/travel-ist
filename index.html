@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F4C5C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Istanbul Trip" />
+  <meta name="description" content="Istanbul: Three Days, Two Continents — Mobile family trip hub for Dec 25–28, 2026 (Fri–Sun sightseeing + Mon travel day)." />
+  <title>Istanbul: Three Days, Two Continents · Dec 25–28, 2026</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+
+  <!-- Editorial & Tabular Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet Interactive Map (graceful fallback if offline) -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="styles.css?v=4" />
+</head>
+<body>
+  <!-- Sticky Top App Header -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="Go to Trip Overview">
+        <img src="assets/icon.svg" alt="" class="brand-icon" width="28" height="28" />
+        <div class="brand-text">
+          <span class="brand-title">Istanbul ’26</span>
+          <span class="brand-clock" id="istanbulClock" title="Istanbul Local Time (UTC+3)">--:-- TRT</span>
+        </div>
+      </button>
+
+      <div class="topbar-actions">
+        <button type="button" class="pill-btn" id="currencyToggleBtn" title="Switch displayed currency">
+          <span id="currencyLabel">$ + ₺</span>
+        </button>
+        <button type="button" class="pill-btn pill-btn-accent" id="homeBaseOpenBtn" title="Set or navigate to Hotel / Home Base">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+          <span id="homeBaseBtnText">Set Stay</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Primary Nav (hidden on small screens where bottom nav is active) -->
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <button type="button" class="dnav-btn is-active" data-tab="plan">Plan</button>
+      <button type="button" class="dnav-btn" data-tab="map">Map</button>
+      <button type="button" class="dnav-btn" data-tab="budget">Budget</button>
+      <button type="button" class="dnav-btn" data-tab="checklist">Checklist</button>
+      <button type="button" class="dnav-btn" data-tab="handy">Handy &amp; Bookings</button>
+    </nav>
+  </header>
+
+  <!-- Main Content Region -->
+  <main id="appMain" class="app-main" role="main">
+    <!-- TAB 1: PLAN (Overview + Day Views) -->
+    <section id="tab-plan" class="tab-panel is-active" aria-label="Itinerary Plan"></section>
+
+    <!-- TAB 2: INTERACTIVE MAP -->
+    <section id="tab-map" class="tab-panel" aria-label="Interactive Istanbul Map" hidden></section>
+
+    <!-- TAB 3: BUDGET TRACKER -->
+    <section id="tab-budget" class="tab-panel" aria-label="Budget Tracker" hidden></section>
+
+    <!-- TAB 4: CHECKLIST -->
+    <section id="tab-checklist" class="tab-panel" aria-label="Experience Checklist" hidden></section>
+
+    <!-- TAB 5: HANDY & BOOKINGS -->
+    <section id="tab-handy" class="tab-panel" aria-label="Practical Info & Bookings" hidden></section>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button type="button" class="bnav-btn is-active" data-tab="plan">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Plan</span>
+    </button>
+    <button type="button" class="bnav-btn" data-tab="map">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <span>Map</span>
+    </button>
+    <button type="button" class="bnav-btn" data-tab="budget">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c0-1.4-1.3-2.5-3-2.5s-3 1.1-3 2.5 1.3 2.2 3 2.5 3 1.1 3 2.5-1.3 2.5-3 2.5-3-1.1-3-2.5M12 5.5v13"/></svg>
+      <span>Budget</span>
+    </button>
+    <button type="button" class="bnav-btn" data-tab="checklist">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Checklist</span>
+    </button>
+    <button type="button" class="bnav-btn" data-tab="handy">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <span>Handy</span>
+      <span class="bnav-badge" id="bookingsBadge" hidden></span>
+    </button>
+  </nav>
+
+  <!-- Modal: Home Base & Departure Settings -->
+  <div class="modal-backdrop" id="homeBaseModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="homeBaseModalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">Saved on this phone</span>
+          <h2 id="homeBaseModalTitle">Home Base &amp; Departure</h2>
+        </div>
+        <button type="button" class="icon-close-btn" id="homeBaseCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <form id="homeBaseForm" class="modal-form">
+        <p class="form-hint">Set your hotel or Airbnb neighborhood for a 1-tap <strong>"Back to Stay"</strong> Maps button and custom pin on the trip map. Stored locally on your phone (or edit <code>data/live-updates.js</code> to share with everyone).</p>
+
+        <label class="field">
+          <span>Quick neighborhood preset (places pin on map)</span>
+          <select id="stayPreset">
+            <option value="">Choose a neighborhood...</option>
+            <option value="sultanahmet">Sultanahmet / Sirkeci (Old City)</option>
+            <option value="karakoy">Karaköy / Galata</option>
+            <option value="beyoglu">Beyoğlu / Taksim / Cihangir</option>
+            <option value="besiktas">Beşiktaş / Ortaköy</option>
+            <option value="kadikoy">Kadıköy / Moda (Asian Side)</option>
+            <option value="sisli">Şişli / Bomonti / Nişantaşı</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Hotel / Stay Name</span>
+          <input type="text" id="stayName" placeholder="e.g., Hotel Galata or Family Airbnb" />
+        </label>
+
+        <label class="field">
+          <span>Address or Google Maps URL (optional)</span>
+          <input type="text" id="stayAddress" placeholder="Paste Google Maps link or street address" />
+        </label>
+
+        <hr class="divider" />
+
+        <div class="field-row">
+          <label class="field">
+            <span>Mon Dec 28 Flight Time</span>
+            <input type="time" id="flightTime" />
+          </label>
+          <label class="field">
+            <span>Airport</span>
+            <select id="flightAirport">
+              <option value="">Unknown yet</option>
+              <option value="IST">IST (Istanbul Airport · Europe)</option>
+              <option value="SAW">SAW (Sabiha Gökçen · Asia)</option>
+            </select>
+          </label>
+        </div>
+        <p class="form-hint" id="airportBufferHint">Tip: Leave 3.5–4 hrs before international flights from central Istanbul to cover traffic + security.</p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="clearStayBtn">Reset</button>
+          <button type="submit" class="btn btn-primary">Save on Phone</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Full-Screen Turkish Phrase Flashcard -->
+  <div class="modal-backdrop" id="phraseModal" hidden>
+    <div class="modal-sheet phrase-sheet" role="dialog" aria-modal="true" aria-labelledby="phraseModalTr">
+      <div class="modal-header">
+        <span class="eyebrow">Show this screen</span>
+        <button type="button" class="icon-close-btn" id="phraseCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="phrase-card-big">
+        <div class="phrase-big-tr" id="phraseModalTr"></div>
+        <div class="phrase-big-pron" id="phraseModalPron"></div>
+        <div class="phrase-big-en" id="phraseModalEn"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="app.js?v=4"></script>
+</body>
+</html>
